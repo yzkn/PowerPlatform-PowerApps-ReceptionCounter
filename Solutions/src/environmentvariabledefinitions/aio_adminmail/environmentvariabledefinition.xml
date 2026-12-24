@@ -1,0 +1,13 @@
+<environmentvariabledefinition schemaname="aio_adminmail">
+  <description default="受付の通知に失敗したときの連絡先。空のときはメールを送りません">
+    <label description="受付の通知に失敗したときの連絡先。空のときはメールを送りません" languagecode="1041" />
+  </description>
+  <displayname default="Aioi 管理者のメール アドレス">
+    <label description="Aioi 管理者のメール アドレス" languagecode="1041" />
+  </displayname>
+  <introducedversion>1.1.0.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>0</isrequired>
+  <secretstore>0</secretstore>
+  <type>100000000</type>
+</environmentvariabledefinition>
