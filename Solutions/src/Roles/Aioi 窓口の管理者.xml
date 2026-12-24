@@ -1,0 +1,23 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Role id="{d1f326c4-9043-5baa-a659-1cd1bf768bf5}" name="Aioi 窓口の管理者" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <IsCustomizable>1</IsCustomizable>
+  <IsAutoAssigned>0</IsAutoAssigned>
+  <RolePrivileges>
+    <RolePrivilege name="prvAppendToaio_ReceptionCounter" level="Global" />
+    <RolePrivilege name="prvAppendToaio_Visitor" level="Global" />
+    <RolePrivilege name="prvAppendaio_ReceptionCounter" level="Global" />
+    <RolePrivilege name="prvAppendaio_Visitor" level="Global" />
+    <RolePrivilege name="prvAssignaio_ReceptionCounter" level="Global" />
+    <RolePrivilege name="prvAssignaio_Visitor" level="Global" />
+    <RolePrivilege name="prvCreateaio_ReceptionCounter" level="Global" />
+    <RolePrivilege name="prvCreateaio_Visitor" level="Global" />
+    <RolePrivilege name="prvDeleteaio_ReceptionCounter" level="Global" />
+    <RolePrivilege name="prvDeleteaio_Visitor" level="Global" />
+    <RolePrivilege name="prvReadaio_ReceptionCounter" level="Global" />
+    <RolePrivilege name="prvReadaio_Visitor" level="Global" />
+    <RolePrivilege name="prvShareaio_ReceptionCounter" level="Global" />
+    <RolePrivilege name="prvShareaio_Visitor" level="Global" />
+    <RolePrivilege name="prvWriteaio_ReceptionCounter" level="Global" />
+    <RolePrivilege name="prvWriteaio_Visitor" level="Global" />
+  </RolePrivileges>
+</Role>

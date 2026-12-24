@@ -1,0 +1,209 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedcommondataserviceforapps_d04e4"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      },
+      "shared_flowpush": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "aio_sharedflowpush_eabc5"
+        },
+        "api": {
+          "name": "shared_flowpush"
+        }
+      },
+      "shared_office365": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "aio_sharedoffice365_b1c20"
+        },
+        "api": {
+          "name": "shared_office365"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "Aioi 管理者のメール アドレス (aio_adminmail)": {
+          "defaultValue": "",
+          "type": "String",
+          "metadata": {
+            "schemaName": "aio_adminmail",
+            "description": "受付の通知に失敗したときの連絡先。空のときはメールを送りません"
+          }
+        }
+      },
+      "triggers": {
+        "行が追加、変更、または削除された場合": {
+          "metadata": {
+            "operationMetadataId": "f64d803a-8f71-4666-bbbc-086700f65a3e"
+          },
+          "type": "OpenApiConnectionWebhook",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "SubscribeWebhookTrigger",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "subscriptionRequest/message": 1,
+              "subscriptionRequest/entityname": "aio_visitor",
+              "subscriptionRequest/scope": 4
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        }
+      },
+      "actions": {
+        "受付を知らせる": {
+          "runAfter": {},
+          "type": "Scope",
+          "actions": {
+            "窓口を取得する": {
+              "runAfter": {},
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "aio_receptioncounters",
+                  "$select": "aio_label",
+                  "$filter": "aio_receptioncounterid eq @{coalesce(triggerOutputs()?['body/_aio_countertype_value'], '00000000-0000-0000-0000-000000000000')}",
+                  "$top": 1
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "待っている人を取得する": {
+              "runAfter": {
+                "窓口を取得する": [
+                  "Succeeded"
+                ]
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "aio_visitors",
+                  "$select": "aio_visitorid",
+                  "$filter": "_aio_countertype_value eq @{coalesce(triggerOutputs()?['body/_aio_countertype_value'], '00000000-0000-0000-0000-000000000000')} and aio_status eq 748070000 and startswith(aio_id,'@{substring(concat(triggerOutputs()?['body/aio_id'], '00000000'), 0, 8)}')",
+                  "$top": 5000
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "モバイル通知を送る": {
+              "runAfter": {
+                "待っている人を取得する": [
+                  "Succeeded"
+                ]
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_flowpush",
+                  "operationId": "SendNotification",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_flowpush"
+                },
+                "parameters": {
+                  "NotificationDefinition/notificationText": "@{coalesce(first(outputs('窓口を取得する')?['body/value'])?['aio_label'], '窓口の指定なし')}: 受付番号 @{if(greater(length(triggerOutputs()?['body/aio_id']), 5), substring(triggerOutputs()?['body/aio_id'], sub(length(triggerOutputs()?['body/aio_id']), 5)), triggerOutputs()?['body/aio_id'])} (お待ち @{length(outputs('待っている人を取得する')?['body/value'])}人)"
+                },
+                "authentication": "@parameters('$authentication')",
+                "retryPolicy": {
+                  "type": "exponential",
+                  "count": 4,
+                  "interval": "PT10S"
+                }
+              }
+            }
+          }
+        },
+        "失敗したときの処理": {
+          "runAfter": {
+            "受付を知らせる": [
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "type": "Scope",
+          "actions": {
+            "管理者のメールがあるとき": {
+              "runAfter": {},
+              "type": "If",
+              "expression": {
+                "contains": [
+                  "@parameters('Aioi 管理者のメール アドレス (aio_adminmail)')",
+                  "@@"
+                ]
+              },
+              "actions": {
+                "管理者にメールで知らせる": {
+                  "runAfter": {},
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_office365",
+                      "operationId": "SendEmailV2",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                    },
+                    "parameters": {
+                      "emailMessage/To": "@parameters('Aioi 管理者のメール アドレス (aio_adminmail)')",
+                      "emailMessage/Subject": "[Aioi] 受付の通知に失敗しました: @{triggerOutputs()?['body/aio_id']}",
+                      "emailMessage/Body": "<p>受付番号 @{triggerOutputs()?['body/aio_id']} のモバイル通知に失敗しました。</p><p><a href=\"https://make.powerautomate.com/environments/@{workflow()?['tags']?['environmentName']}/flows/@{workflow()?['name']}/runs/@{workflow()?['run']?['name']}\">実行の詳細</a></p>"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                }
+              },
+              "else": {
+                "actions": {}
+              }
+            },
+            "失敗で終了する": {
+              "runAfter": {
+                "管理者のメールがあるとき": [
+                  "Succeeded",
+                  "Failed",
+                  "TimedOut"
+                ]
+              },
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Failed",
+                "runError": {
+                  "message": "受付の通知に失敗しました。"
+                }
+              }
+            }
+          }
+        }
+      },
+      "outputs": {}
+    }
+  },
+  "schemaVersion": "1.0.0.0"
+}

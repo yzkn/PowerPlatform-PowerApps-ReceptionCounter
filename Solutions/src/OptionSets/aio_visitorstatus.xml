@@ -1,0 +1,30 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<optionset Name="aio_visitorstatus" localizedName="VisitorStatus" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <OptionSetType>picklist</OptionSetType>
+  <IsGlobal>1</IsGlobal>
+  <IntroducedVersion>1.0.0.0</IntroducedVersion>
+  <IsCustomizable>1</IsCustomizable>
+  <displaynames>
+    <displayname description="VisitorStatus" languagecode="1041" />
+  </displaynames>
+  <Descriptions>
+    <Description description="" languagecode="1041" />
+  </Descriptions>
+  <options>
+    <option value="748070000" ExternalValue="">
+      <labels>
+        <label description="Waiting" languagecode="1041" />
+      </labels>
+    </option>
+    <option value="748070001" ExternalValue="">
+      <labels>
+        <label description="Accepting" languagecode="1041" />
+      </labels>
+    </option>
+    <option value="748070002" ExternalValue="">
+      <labels>
+        <label description="Done" languagecode="1041" />
+      </labels>
+    </option>
+  </options>
+</optionset>

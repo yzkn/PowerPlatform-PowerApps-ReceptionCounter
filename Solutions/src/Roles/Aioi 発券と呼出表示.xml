@@ -1,0 +1,12 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Role id="{e3d53c4d-13b2-5214-b167-f4f541bb54a8}" name="Aioi 発券と呼出表示" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <IsCustomizable>1</IsCustomizable>
+  <IsAutoAssigned>0</IsAutoAssigned>
+  <RolePrivileges>
+    <RolePrivilege name="prvAppendToaio_ReceptionCounter" level="Global" />
+    <RolePrivilege name="prvAppendaio_Visitor" level="Global" />
+    <RolePrivilege name="prvCreateaio_Visitor" level="Global" />
+    <RolePrivilege name="prvReadaio_ReceptionCounter" level="Global" />
+    <RolePrivilege name="prvReadaio_Visitor" level="Global" />
+  </RolePrivileges>
+</Role>
